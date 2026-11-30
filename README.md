@@ -4,11 +4,13 @@
 > 英会話・学習([maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english))と、データ分析([realdata.pro](https://realdata.pro/))を1つに混ぜた(ハイブリッドにした)サイトです。
 > 今後の開発・不具合の報告・新しい版の配布は、すべて引っ越し先で行います。旧URL(`easy-web.tokyo/open-english/`・`realdata.pro/english/`)には、引っ越しの案内を表示しています。
 > このリポジトリは、履歴の保存のために残します(過去の版の配布ファイルも Releases に残ります)。
+> **2026-11-30**: 本番VPSの動作元を [maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english) に一本化しました。ここの全履歴もそちらへ統合済みで、今後このリポジトリへの更新(ニュース記録の自動保存を含む)はありません。
 >
 > ⚠️ **Retired (English)**: `open-english` is **retired** and has **moved to [maid-cafe.tokyo](https://maid-cafe.tokyo/)**,
 > a hybrid site that combines the English learning app ([maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english)) with the data analysis of [realdata.pro](https://realdata.pro/).
 > All further development, bug reports and new releases happen at the new home. The old URLs (`easy-web.tokyo/open-english/` and `realdata.pro/english/`) show a "moved" notice.
 > This repository is kept for its history (downloads of past versions also stay in Releases).
+> **2026-11-30**: the production VPS now runs only from [maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english). This repository's full history has been merged there, and nothing new (including the automatic news archive) will be added here.
 
 > 📛 **改名のお知らせ**: このプロジェクトは **open-english → [maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english)** に改名・お引越ししました。旧名のこのリポジトリも**永久に残し**、リンク・リリース・自動更新はそのまま使えます(更新は新旧の両方で配布)。
 > 📛 **Renamed**: this project is now **[maid-cafe-english](https://github.com/aon-co-jp/maid-cafe-english)** (formerly open-english). This repository is kept permanently; links, releases and automatic updates keep working.
