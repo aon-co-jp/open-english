@@ -6,6 +6,10 @@
 //! パスを制限する設計にすること(任意のシェルコマンドを無制限に実行
 //! できるAPIにはしないこと)」への対応。
 //!
+//! **2026-12-10**: russh から依存ゼロの rstd-ssh へ置き換え。ホスト鍵は
+//! known_hosts(`OPEN_ENGLISH_VPS_KNOWN_HOSTS`、既定 `~/.ssh/known_hosts`)と
+//! 必ず照合し、未知・不一致の鍵では接続しない(以前は常に受理していた)。
+//!
 //! ## セキュリティ設計(最重要)
 //!
 //! - 秘密鍵のパスは`OPEN_ENGLISH_VPS_SSH_KEY_PATH`環境変数で指定し、
@@ -37,9 +41,8 @@
 //!   正直に明記)。
 
 use anyhow::{bail, Context, Result};
-use russh::client::{self, Handle};
-use russh::keys::PrivateKeyWithHashAlg;
-use russh::ChannelMsg;
+use rstd_ssh::client::{self, Config, Handle, KnownHostsHandler};
+use rstd_ssh::{ChannelMsg, KnownHosts, PrivateKey};
 use std::sync::Arc;
 
 /// `OPEN_ENGLISH_VPS_ALLOWED_PATHS`(セミコロン区切り)から許可
@@ -81,31 +84,12 @@ fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r#"'"'"'"#))
 }
 
-struct SshHandler;
-
-impl client::Handler for SshHandler {
-    type Error = russh::Error;
-
-    // **2026-08-25更新**: `russh` 0.45→0.63へアップグレード
-    // (RUSTSEC-2026-0153/0154、High 7.5——`russh-cryptovec`の未検査
-    // アロケーション/成長処理を修正した安全なバージョンへの追従)に
-    // 伴い、シグネチャが`&PublicKey`→`&PublicKeyOrCertificate`、
-    // `async fn`→`fn(...) -> impl Future<...> + Send`へ変更された。
-    fn check_server_key(&mut self, _server_public_key: &russh::keys::PublicKeyOrCertificate) -> impl std::future::Future<Output = Result<bool, Self::Error>> + Send {
-        // **正直な開示**: ホスト鍵の検証(known_hostsとの照合)は今回の
-        // スコープでは実装していない——TOFU(Trust On First Use)すら
-        // 行わず常に受理する簡易実装。実運用では中間者攻撃(MITM)への
-        // 耐性が無いという既知の制約であり、`OPEN_ENGLISH_VPS_HOST`を
-        // 信頼できる直接到達可能な自社VPSに限定する運用を前提としている。
-        async { Ok(true) }
-    }
-}
-
 struct VpsConfig {
     host: String,
     port: u16,
     user: String,
     key_path: String,
+    known_hosts_path: String,
 }
 
 /// ブラウザ側UIの「SETUP済み表示」用の状態確認(2026-09-01新設)。
@@ -161,52 +145,63 @@ fn config_from_env() -> Result<VpsConfig> {
     let key_path = resolved_key_path().context(
         "no SSH key found: set OPEN_ENGLISH_VPS_SSH_KEY_PATH, or place a key file at secrets/vps-ssh-key next to the server executable",
     )?;
-    Ok(VpsConfig { host, port, user, key_path })
+    let known_hosts_path = match std::env::var("OPEN_ENGLISH_VPS_KNOWN_HOSTS") {
+        Ok(p) if !p.trim().is_empty() => p,
+        _ => {
+            let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).context("set OPEN_ENGLISH_VPS_KNOWN_HOSTS (no HOME/USERPROFILE to find ~/.ssh/known_hosts)")?;
+            format!("{home}/.ssh/known_hosts")
+        }
+    };
+    Ok(VpsConfig { host, port, user, key_path, known_hosts_path })
 }
 
-async fn connect(cfg: &VpsConfig) -> Result<Handle<SshHandler>> {
-    let ssh_config = Arc::new(client::Config::default());
-    let mut session = client::connect(ssh_config, (cfg.host.as_str(), cfg.port), SshHandler).await.context("failed to connect to VPS over SSH")?;
-    let key_pair = russh::keys::load_secret_key(&cfg.key_path, None).with_context(|| format!("failed to load SSH private key from {}", cfg.key_path))?;
-    // **2026-09-01修正(実機で発見した実バグ)**: `None`を渡すとRSA鍵は
-    // レガシーな`ssh-rsa`(SHA-1署名)にフォールバックするが、
-    // 多くの最新のsshd(このリポジトリの本番VPS含む)はセキュリティ上
-    // `ssh-rsa`を無効化しており、`rsa-sha2-256`/`512`のみ受け付ける
-    // ——このため実際のVPSに対して`authenticate_publickey`が常に
-    // 拒否される実バグがあった(実機テストで発見)。
-    // `Some(HashAlg::Sha256)`を明示することで、RSA鍵は`rsa-sha2-256`で
-    // 署名するようになる(非RSA鍵ではこの指定は無視される、
-    // `PrivateKeyWithHashAlg::new`の既存の仕様通り)。
-    let key = PrivateKeyWithHashAlg::new(Arc::new(key_pair), Some(russh::keys::HashAlg::Sha256));
-    let auth_result = session.authenticate_publickey(&cfg.user, key).await.context("SSH publickey authentication failed")?;
-    if !matches!(auth_result, client::AuthResult::Success) {
+/// 接続し、ホスト鍵を known_hosts と照合し(未知・不一致は拒否)、
+/// ssh-ed25519 または RSA(rsa-sha2-256)鍵で認証する(2026-12-10、russh から rstd-ssh へ)。
+fn connect(cfg: &VpsConfig) -> Result<Handle> {
+    let known = KnownHosts::load(&cfg.known_hosts_path).with_context(|| format!("failed to read known_hosts {}", cfg.known_hosts_path))?;
+    let handler = KnownHostsHandler::new(cfg.host.clone(), cfg.port, known);
+    let mut session = client::connect(Arc::new(Config::default()), (cfg.host.as_str(), cfg.port), handler).context("failed to connect to VPS over SSH (host key must be in known_hosts)")?;
+    let text = std::fs::read_to_string(&cfg.key_path).with_context(|| format!("failed to read SSH private key from {}", cfg.key_path))?;
+    let key = PrivateKey::from_openssh(&text).with_context(|| format!("failed to load SSH private key from {} (ssh-ed25519 or RSA, unencrypted)", cfg.key_path))?;
+    if !session.authenticate_publickey(&cfg.user, &key).context("SSH publickey authentication failed")? {
         bail!("SSH authentication was rejected by the VPS / VPS側でSSH認証が拒否されました");
     }
     Ok(session)
+}
+
+/// 固定コマンドを1つ実行し(任意で標準入力を渡す)、(stdout, stderr, 終了コード)を返す。
+fn run(command: String, stdin: Option<Vec<u8>>) -> Result<(Vec<u8>, Vec<u8>, Option<u32>)> {
+    let cfg = config_from_env()?;
+    let mut session = connect(&cfg)?;
+    let mut channel = session.channel_open_session().context("failed to open SSH channel")?;
+    channel.exec(true, command.as_bytes()).context("failed to exec remote command")?;
+    if let Some(input) = stdin {
+        channel.data(&input).context("failed to write to remote stdin")?;
+        channel.eof().context("failed to send EOF to remote command")?;
+    }
+    let (mut stdout, mut stderr, mut exit_status) = (Vec::new(), Vec::new(), None);
+    while let Some(msg) = channel.wait().context("SSH channel error")? {
+        match msg {
+            ChannelMsg::Data { data } => stdout.extend_from_slice(&data),
+            ChannelMsg::ExtendedData { data, .. } => stderr.extend_from_slice(&data),
+            ChannelMsg::ExitStatus { exit_status: code } => exit_status = Some(code),
+            _ => {}
+        }
+    }
+    drop(channel);
+    let _ = session.disconnect(11, "done", "");
+    Ok((stdout, stderr, exit_status))
+}
+
+async fn run_blocking(command: String, stdin: Option<Vec<u8>>) -> Result<(Vec<u8>, Vec<u8>, Option<u32>)> {
+    tokio::task::spawn_blocking(move || run(command, stdin)).await.context("SSH worker task failed")?
 }
 
 /// 固定コマンド(`cat <path>`)のみを実行し、標準出力全体を返す。
 /// 終了コードが0以外の場合はエラーとして扱う(黙って空文字を返さない)。
 pub async fn read_file(requested_path: &str) -> Result<String> {
     validate_remote_path(requested_path)?;
-    let cfg = config_from_env()?;
-    let session = connect(&cfg).await?;
-    let mut channel = session.channel_open_session().await.context("failed to open SSH channel")?;
-    let command = format!("cat {}", shell_quote(requested_path));
-    channel.exec(true, command.as_bytes()).await.context("failed to exec remote command")?;
-
-    let mut stdout = Vec::new();
-    let mut stderr = Vec::new();
-    let mut exit_status: Option<u32> = None;
-    while let Some(msg) = channel.wait().await {
-        match msg {
-            ChannelMsg::Data { ref data } => stdout.extend_from_slice(data),
-            ChannelMsg::ExtendedData { ref data, .. } => stderr.extend_from_slice(data),
-            ChannelMsg::ExitStatus { exit_status: code } => exit_status = Some(code),
-            ChannelMsg::Eof | ChannelMsg::Close => {}
-            _ => {}
-        }
-    }
+    let (stdout, stderr, exit_status) = run_blocking(format!("cat {}", shell_quote(requested_path)), None).await?;
     match exit_status {
         Some(0) => Ok(String::from_utf8(stdout).context("remote file content is not valid UTF-8 (binary files are not supported by this endpoint)")?),
         Some(code) => bail!("remote `cat` exited with status {code}: {}", String::from_utf8_lossy(&stderr)),
@@ -214,28 +209,10 @@ pub async fn read_file(requested_path: &str) -> Result<String> {
     }
 }
 
-/// 固定コマンド(`cat > <path>`、標準入力からのリダイレクト)のみを実行し、
-/// 内容を書き込む。
+/// 固定コマンド(`cat > <path>`、標準入力からのリダイレクト)のみを実行し、内容を書き込む。
 pub async fn write_file(requested_path: &str, content: &str) -> Result<()> {
     validate_remote_path(requested_path)?;
-    let cfg = config_from_env()?;
-    let session = connect(&cfg).await?;
-    let mut channel = session.channel_open_session().await.context("failed to open SSH channel")?;
-    let command = format!("cat > {}", shell_quote(requested_path));
-    channel.exec(true, command.as_bytes()).await.context("failed to exec remote command")?;
-    channel.data(content.as_bytes()).await.context("failed to write to remote stdin")?;
-    channel.eof().await.context("failed to send EOF to remote command")?;
-
-    let mut stderr = Vec::new();
-    let mut exit_status: Option<u32> = None;
-    while let Some(msg) = channel.wait().await {
-        match msg {
-            ChannelMsg::ExtendedData { ref data, .. } => stderr.extend_from_slice(data),
-            ChannelMsg::ExitStatus { exit_status: code } => exit_status = Some(code),
-            ChannelMsg::Eof | ChannelMsg::Close => {}
-            _ => {}
-        }
-    }
+    let (_, stderr, exit_status) = run_blocking(format!("cat > {}", shell_quote(requested_path)), Some(content.as_bytes().to_vec())).await?;
     match exit_status {
         Some(0) => Ok(()),
         Some(code) => bail!("remote write exited with status {code}: {}", String::from_utf8_lossy(&stderr)),
@@ -288,5 +265,20 @@ mod tests {
     #[test]
     fn shell_quote_escapes_single_quotes() {
         assert_eq!(shell_quote("it's a path"), r#"'it'"'"'s a path'"#);
+    }
+
+    /// Live round trip; runs only when OPEN_ENGLISH_VPS_LIVE_TEST=1 and the
+    /// OPEN_ENGLISH_VPS_* variables point at a reachable sshd.
+    #[tokio::test]
+    async fn live_write_then_read_roundtrip() {
+        if std::env::var("OPEN_ENGLISH_VPS_LIVE_TEST").as_deref() != Ok("1") {
+            return;
+        }
+        let dir = std::env::var("OPEN_ENGLISH_VPS_ALLOWED_PATHS").unwrap();
+        let path = format!("{}/open-english-live-test.txt", dir.trim_end_matches('/'));
+        let body = "line 1\n日本語 it's\n".repeat(2000);
+        write_file(&path, &body).await.unwrap();
+        assert_eq!(read_file(&path).await.unwrap(), body);
+        assert!(read_file(&format!("{dir}/does-not-exist")).await.is_err());
     }
 }
