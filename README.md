@@ -1664,3 +1664,9 @@ DATABASEに蓄積するデータが溢れる前に非公開GitHubリポジトリ
 **日本語**: `server/Cargo.lock` を `cargo update` で更新し、`cargo test` は111件成功(失敗0、WSL Ubuntu-24.04)。版の指定の変更が必要な指摘(russh など)は残っています。本番(maid-cafe-english)の入れ替えはしていません。
 
 **English**: Updated `server/Cargo.lock` with `cargo update`; `cargo test` passes 111 tests (0 failed, WSL Ubuntu-24.04). Advisories that need manifest changes (russh and others) remain. Production (maid-cafe-english) was not swapped.
+
+## SSH: russh → rstd-ssh (2026-12-10)
+
+**日本語**: VPS への SSH(`server/src/vps_agent.rs`)を `russh` から依存ゼロの `rstd-ssh`(aon-co-jp/RStd)へ置き換えた。ホスト鍵は known_hosts(`OPEN_ENGLISH_VPS_KNOWN_HOSTS`、既定 `~/.ssh/known_hosts`)と必ず照合し、未知・不一致の鍵では接続しない(以前は常に受理していた)。利用者の鍵は暗号化なしの ssh-ed25519 と RSA(PEM・OpenSSH 形式、2048 ビット以上、rsa-sha2-256 で署名)。WSL の OpenSSH sshd に対し、RSA と ed25519 の両方で約120KBの書き込み・読み出し往復、違うホスト鍵での拒否を実測した(`OPEN_ENGLISH_VPS_LIVE_TEST=1` で動く試験)。あわせて名前変更の取り残し(`ai_gate.rs` の `rust_json::` → `rjson::`)を直し、ビルドが通るようにした。
+
+**English**: The VPS SSH client (`server/src/vps_agent.rs`) moved from `russh` to the dependency-free `rstd-ssh` (aon-co-jp/RStd). The host key is always checked against known_hosts (`OPEN_ENGLISH_VPS_KNOWN_HOSTS`, default `~/.ssh/known_hosts`); unknown or changed keys refuse the connection (previously every key was accepted). User keys: unencrypted ssh-ed25519 or RSA (PEM or OpenSSH format, 2048 bits or more, signed with rsa-sha2-256). Measured against WSL OpenSSH sshd: a ~120 KB write/read round trip with both RSA and ed25519 keys, and refusal of a wrong host key (test runs with `OPEN_ENGLISH_VPS_LIVE_TEST=1`). Also fixed a leftover from the rename (`rust_json::` -> `rjson::` in `ai_gate.rs`) so the server builds again.
