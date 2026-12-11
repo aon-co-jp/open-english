@@ -74,7 +74,6 @@ dependencies = [
  "cfg-if",
  "getrandom 0.3.4",
  "once_cell",
- "serde",
  "version_check",
  "zerocopy",
 ]
@@ -234,21 +233,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bit-set"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
-dependencies = [
- "bit-vec 0.8.0",
-]
-
-[[package]]
-name = "bit-vec"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
-
-[[package]]
 name = "bit-vec"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -285,12 +269,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "borrow-or-share"
-version = "0.2.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"
-
-[[package]]
 name = "bumpalo"
 version = "3.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -321,12 +299,6 @@ dependencies = [
  "quote",
  "syn 3.0.3",
 ]
-
-[[package]]
-name = "bytecount"
-version = "0.6.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "175812e0be2bccb6abe50bb8d566126198344f707e304f45c648fd8f2cc0365e"
 
 [[package]]
 name = "byteorder"
@@ -947,9 +919,6 @@ name = "email_address"
 version = "0.2.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e079f19b08ca6239f47f8ba8509c11cf3ea30095831f7fed61441475edd8c449"
-dependencies = [
- "serde",
-]
 
 [[package]]
 name = "embedded-io"
@@ -1014,17 +983,6 @@ name = "fallible-streaming-iterator"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
-
-[[package]]
-name = "fancy-regex"
-version = "0.20.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
-dependencies = [
- "bit-set",
- "regex-automata",
- "regex-syntax",
-]
 
 [[package]]
 name = "fastrand"
@@ -1093,17 +1051,6 @@ dependencies = [
  "crc32fast",
  "miniz_oxide",
  "zlib-rs",
-]
-
-[[package]]
-name = "fluent-uri"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc74ac4d8359ae70623506d512209619e5cf8f347124910440dbc221714b328e"
-dependencies = [
- "borrow-or-share",
- "ref-cast",
- "serde",
 ]
 
 [[package]]
@@ -1286,11 +1233,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
 dependencies = [
  "cfg-if",
- "js-sys",
  "libc",
  "r-efi 5.3.0",
  "wasip2",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -1374,8 +1319,6 @@ version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 dependencies = [
- "allocator-api2",
- "equivalent",
  "foldhash 0.2.0",
  "serde",
  "serde_core",
@@ -1843,63 +1786,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jsonschema"
-version = "0.64.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c6721332ada72b7f5856796590e1b2f99983663135c59dd8e151989f4d7ecdb3"
-dependencies = [
- "ahash",
- "bytecount",
- "data-encoding",
- "email_address",
- "fancy-regex",
- "getrandom 0.3.4",
- "idna",
- "itoa",
- "jsonschema-regex",
- "jsonschema-value",
- "num-bigint",
- "num-cmp",
- "num-integer",
- "num-traits",
- "percent-encoding",
- "referencing",
- "regex",
- "reqwest 0.13.4",
- "rustls",
- "serde",
- "serde_json",
- "strum",
- "unicode-general-category",
- "uuid-simd",
-]
-
-[[package]]
-name = "jsonschema-regex"
-version = "0.64.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d513bd86526493cd60c1ff718e3d648289fb4f95e47f897bbecb1cae42d4ff2"
-dependencies = [
- "regex-syntax",
-]
-
-[[package]]
-name = "jsonschema-value"
-version = "0.64.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "74afb691bf8e8dbd9b4aba7734be50012862ac330497c0d77df58509d48963db"
-dependencies = [
- "ahash",
- "bytecount",
- "getrandom 0.3.4",
- "memchr",
- "num-cmp",
- "num-traits",
- "serde_json",
- "zmij",
-]
-
-[[package]]
 name = "kokoro-ja"
 version = "0.1.0"
 source = "git+https://github.com/aon-co-jp/rs-kokoro-ja?rev=a0713f771f756556ab6654d9edd58bd30459a221#a0713f771f756556ab6654d9edd58bd30459a221"
@@ -2179,12 +2065,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "micromap"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2a86d3146ed3995b5913c414f6664344b9617457320782e64f0bb44afd49d74"
-
-[[package]]
 name = "miette"
 version = "7.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2387,12 +2267,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "num-cmp"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63335b2e2c34fae2fb0aa2cecfd9f0832a1e24b3b32ecec612c3426d46dc8aaa"
-
-[[package]]
 name = "num-complex"
 version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2481,9 +2355,7 @@ dependencies = [
 name = "open-english-server"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "async-trait",
- "base64 0.22.1",
  "bytes",
  "chrono",
  "hmac 0.12.1",
@@ -2500,6 +2372,8 @@ dependencies = [
  "ring",
  "rjson 0.1.0",
  "roxmltree",
+ "rstd-anyhow",
+ "rstd-base64",
  "rstd-ssh",
  "rusqlite",
  "rustls",
@@ -2549,7 +2423,7 @@ dependencies = [
 name = "open-runo-connect-core"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
+ "rstd-base64",
  "serde_json",
 ]
 
@@ -2574,8 +2448,8 @@ name = "open-runo-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "rstd-thiserror",
  "serde",
- "thiserror 2.0.20",
 ]
 
 [[package]]
@@ -2623,8 +2497,8 @@ dependencies = [
 name = "open-runo-jwt"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
  "ring",
+ "rstd-base64",
  "serde",
  "serde_json",
 ]
@@ -2703,7 +2577,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "base64 0.23.1",
  "bytes",
  "chrono",
  "flate2",
@@ -2713,7 +2586,6 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
- "jsonschema",
  "once_cell",
  "open-runo-ai-routing",
  "open-runo-api-types",
@@ -2737,6 +2609,8 @@ dependencies = [
  "prost-reflect",
  "reqwest 0.13.4",
  "rjson 0.1.0 (git+https://github.com/aon-co-jp/RJSON)",
+ "rstd-base64",
+ "rstd-jsonschema",
  "rustls",
  "rustls-pemfile",
  "schemars",
@@ -2755,8 +2629,8 @@ dependencies = [
 name = "open-runo-rustjson"
 version = "0.1.0"
 dependencies = [
+ "rstd-thiserror",
  "serde_json",
- "thiserror 2.0.20",
 ]
 
 [[package]]
@@ -2846,9 +2720,9 @@ version = "0.0.1"
 dependencies = [
  "bincode",
  "bitflags",
+ "rstd-thiserror",
  "serde",
  "sha2 0.11.0",
- "thiserror 2.0.20",
  "tracing",
  "windows",
  "zfs_accel_hlsl",
@@ -3009,12 +2883,6 @@ dependencies = [
  "lzma-rust2",
  "ureq",
 ]
-
-[[package]]
-name = "outref"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
 name = "parking_lot"
@@ -3674,23 +3542,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "referencing"
-version = "0.64.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eaa17476671ba3b2a03813bd53e8bc71bfa749a617abf5ab6f7fbdbbd6bbae63"
-dependencies = [
- "ahash",
- "fluent-uri",
- "getrandom 0.3.4",
- "hashbrown 0.17.1",
- "itoa",
- "micromap",
- "parking_lot",
- "percent-encoding",
- "serde_json",
-]
-
-[[package]]
 name = "regalloc2"
 version = "0.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3789,10 +3640,7 @@ checksum = "219c5811de6525e5416c7d5d53bb656d3afdbc6c5af816e0802bcfa42dbdc1c3"
 dependencies = [
  "base64 0.22.1",
  "bytes",
- "futures-channel",
  "futures-core",
- "futures-util",
- "h2",
  "http",
  "http-body",
  "http-body-util",
@@ -3914,17 +3762,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "rstd-anyhow"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+
+[[package]]
+name = "rstd-base64"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+
+[[package]]
 name = "rstd-crypto"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#31379721ae69c7828972e13bd79f857c647c2d49"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+
+[[package]]
+name = "rstd-jsonschema"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+dependencies = [
+ "rjson 0.1.0 (git+https://github.com/aon-co-jp/RJSON)",
+]
 
 [[package]]
 name = "rstd-ssh"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#31379721ae69c7828972e13bd79f857c647c2d49"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
 dependencies = [
  "rstd-crypto",
 ]
+
+[[package]]
+name = "rstd-thiserror"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
 
 [[package]]
 name = "rusqlite"
@@ -5085,12 +4956,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
 
 [[package]]
-name = "unicode-general-category"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f"
-
-[[package]]
 name = "unicode-ident"
 version = "1.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5207,16 +5072,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "uuid-simd"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23b082222b4f6619906941c17eb2297fff4c2fb96cb60164170522942a200bd8"
-dependencies = [
- "outref",
- "vsimd",
-]
-
-[[package]]
 name = "valuable"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5233,12 +5088,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vsimd"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c3082ca00d5a5ef149bb8b555a72ae84c9c59f7250f013ac822ac2e49b19c64"
 
 [[package]]
 name = "walkdir"
@@ -6132,7 +5981,7 @@ version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"
 dependencies = [
- "bit-vec 0.9.1",
+ "bit-vec",
  "time",
 ]
 
@@ -6258,7 +6107,7 @@ name = "zfs_accel_hlsl"
 version = "0.0.1"
 dependencies = [
  "open-cpu",
- "thiserror 2.0.20",
+ "rstd-thiserror",
  "tracing",
 ]
 
