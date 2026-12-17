@@ -1,3 +1,3 @@
 source: aon-co-jp/open-english
-commit: b70f88947eea362107e167eb36ef014fc5daa8f6
-updated: 2026-12-10T07:06:39Z
+commit: 2768e7a1e288e3dc57e4b667f3861c378aa87c8b
+updated: 2026-12-17T22:53:11Z

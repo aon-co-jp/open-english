@@ -303,6 +303,21 @@ Japanese and English are always the newest. Other languages are not translated e
 - العربية / ar: not yet / まだ
 - فارسی / fa: not yet / まだ
 
+## README.japan.md
+
+- 日本語 / ja: 2026-12-03 (latest)
+- English / en: 2026-09-30 (older than 2026-12-03)
+- 简体中文 / zh-Hans: not yet / まだ
+- 繁體中文 / zh-Hant: not yet / まだ
+- 한국어 / ko: not yet / まだ
+- Deutsch / de: 2026-09-30 (older than 2026-12-03)
+- Français / fr: not yet / まだ
+- Español / es: not yet / まだ
+- Português / pt: not yet / まだ
+- Русский / ru: 2026-09-30 (older than 2026-12-03)
+- العربية / ar: not yet / まだ
+- فارسی / fa: not yet / まだ
+
 ## README.md
 
 - 日本語 / ja: 2026-12-03 (latest)
